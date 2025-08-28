@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Catálogo de Vendas</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Catálogo de Vendas</h1>
+      <div class="sub">Qual produto deseja?</div>
+    </div>
+
+    <div class="controls">
+      <input class="search" id="search" placeholder="Pesquisar produto, vendedor ou cliente..." />
+      <button class="btn" id="resetBtn" title="Mostrar todos">Limpar</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="grid" class="grid" aria-live="polite">
+      <!-- cards serão injetados aqui -->
+    </div>
+
+    <div id="empty" class="empty" style="display:none;">
+      Nenhuma venda encontrada.
+    </div>
+  </main>
+
+  <!-- ===== JSON de vendas (edite conforme necessário) ===== -->
+  <script id="vendas-data" type="application/json">
+    {
+      "vendas": [
+        {
+          "imagem_produto": "camisa_azul.jpg",
+          "vendedor": "Marcos",
+          "produto": "Camisa Azul",
+          "preco": 59.90,
+          "cliente": "Ana Souza"
+        },
+        {
+          "imagem_produto": "tenis_corrida.png",
+          "vendedor": "Carla",
+          "produto": "Tênis de Corrida",
+          "preco": 239.50,
+          "cliente": "Lucas Pereira"
+        }
+      ]
+    }
+    </script>
+  
+    <!-- ===== JavaScript para renderizar os cards ===== -->
+    <script>
+      const raw = document.getElementById('vendas-data').textContent;
+      let data = {};
+      try{
+        data = JSON.parse(raw);
+      } catch(e){
+        console.error('JSON inválido em vendas-data', e);
+        data = { vendas: [] };
+      }
+  
+      const grid = document.getElementById('grid');
+      const empty = document.getElementById('empty');
+      const searchInput = document.getElementById('search');
+      const resetBtn = document.getElementById('resetBtn');
+  
+      function formatBRL(value){
+        const num = Number(value) || 0;
+        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+  
+      function createCard(venda){
+        const card = document.createElement('article');
+        card.className = 'card';
+  
+        const thumb = document.createElement('div');
+        thumb.className = 'thumb';
+        const img = document.createElement('img');
+        img.src = venda.imagem_produto || '';
+        img.alt = venda.produto || 'Produto';
+        img.onerror = function(){
+          this.style.display = 'none';
+          thumb.style.background = 'linear-gradient(90deg,#eef2f6,#fde68a)';
+          thumb.textContent = venda.produto || 'Produto';
+          thumb.style.fontWeight = '700';
+          thumb.style.color = '#0f172a';
+        };
+        thumb.appendChild(img);
+        card.appendChild(thumb);
+  
+        const body = document.createElement('div');
+        body.className = 'card-body';
+  
+        const titleRow = document.createElement('div');
+        titleRow.className = 'title-row';
+  
+        const produto = document.createElement('h3');
+        produto.className = 'produto';
+        produto.textContent = venda.produto || 'Produto sem nome';
+  
+        const preco = document.createElement('div');
+        preco.className = 'preco';
+        preco.textContent = formatBRL(venda.preco);
+  
+        titleRow.appendChild(produto);
+        titleRow.appendChild(preco);
+  
+        const vendedor = document.createElement('div');
+        vendedor.className = 'vendedor';
+        vendedor.textContent = 'Vendedor: ' + (venda.vendedor || '—');
+  
+        const cliente = document.createElement('div');
+        cliente.className = 'cliente';
+        cliente.textContent = 'Cliente: ' + (venda.cliente || '—');
+  
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+  
+        const btnVer = document.createElement('button');
+        btnVer.className = 'btn';
+        btnVer.textContent = 'Ver detalhes';
+        btnVer.onclick = () => {
+          alert(
+            `Produto: ${venda.produto}\nVendedor: ${venda.vendedor}\nCliente: ${venda.cliente}\nPreço: ${formatBRL(venda.preco)}`
+          );
+        };
+  
+        const btnComprar = document.createElement('button');
+        btnComprar.className = 'btn btn-primary';
+        btnComprar.textContent = 'Marcar como vendido';
+        btnComprar.onclick = () => {
+          const ok = confirm(`Marcar "${venda.produto}" como vendido para ${venda.cliente}?`);
+          if(ok){
+            btnComprar.textContent = 'Vendido';
+            btnComprar.disabled = true;
+          }
+        };
+  
+        actions.appendChild(btnVer);
+        actions.appendChild(btnComprar);
+  
+        body.appendChild(titleRow);
+        body.appendChild(vendedor);
+        body.appendChild(cliente);
+        body.appendChild(actions);
+  
+        card.appendChild(body);
+        return card;
+      }
+  
+      function render(list){
+        grid.innerHTML = '';
+        if(!list || list.length === 0){
+          empty.style.display = 'block';
+          return;
+        } else {
+          empty.style.display = 'none';
+        }
+        const fragment = document.createDocumentFragment();
+        list.forEach(v => fragment.appendChild(createCard(v)));
+        grid.appendChild(fragment);
+      }
+  
+      function doSearch(q){
+        q = (q || '').trim().toLowerCase();
+        if(!q) return data.vendas.slice();
+        return data.vendas.filter(v => {
+          return (v.produto||'').toLowerCase().includes(q)
+            || (v.vendedor||'').toLowerCase().includes(q)
+            || (v.cliente||'').toLowerCase().includes(q);
+        });
+      }
+  
+      render(data.vendas);
+  
+      searchInput.addEventListener('input', (e) => {
+        const results = doSearch(e.target.value);
+        render(results);
+      });
+  
+      resetBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        render(data.vendas);
+      });
+    </script>
+  </body>
+  </html>
+  

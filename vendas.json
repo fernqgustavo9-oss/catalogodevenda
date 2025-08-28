@@ -1,0 +1,32 @@
+{
+    "vendas": [
+      {
+        "imagem_produto": "camisa_azul.jpg",
+        "vendedor": "Marcos",
+        "produto": "Camisa Azul",
+        "preco": 59.90,
+        "cliente": "Ana Souza"
+      },
+      {
+        "imagem_produto": "tenis_corrida.png",
+        "vendedor": "Carla",
+        "produto": "Tênis de Corrida",
+        "preco": 249.00,
+        "cliente": "João Lima"
+      },
+      {
+        "imagem_produto": "mochila_preta.jpg",
+        "vendedor": "Paulo",
+        "produto": "Mochila Preta",
+        "preco": 120.00,
+        "cliente": "Fernanda Alves"
+      },
+      {
+        "imagem_produto": "relogio_digital.png",
+        "vendedor": "Bianca",
+        "produto": "Relógio Digital",
+        "preco": 199.90,
+        "cliente": "Lucas Pereira"
+      }
+    ]
+  }
